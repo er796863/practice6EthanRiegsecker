@@ -54,16 +54,19 @@
             <div id="postSpecific">
                 <p>Post a review selecting a user and movie:</p>
                 <select name="movieID" id="movieID">
-                    <option value="1">The Movie Title</option>
-                    <option value="2">The Movie Title2</option>          
+                    <c:forEach var="movie" items="${movies}">
+						<option value="${movie.key}">${movie.value.title} by ${movie.value.director}</option>
+					</c:forEach>
                 </select>
                 <select name="userID" id="userID">
-                    <option value="1">Username 1</option>
-                    <option value="2">UserName 2</option>          
+                    <c:forEach var="user" items="${users}">
+						<option value="${user.key}">${user.value.firstName} ${user.value.lastName}</option>
+					</c:forEach>
                 </select> 
                 <select name="rating" id="rating">
-                    <option value="1">1</option>
-                    <option value="10">10</option>          
+                    <c:forEach var="i" begin="${1}" end="${10}">
+						<option value="${i}">${i}</option>
+					</c:forEach>
                 </select>   
 
                 <input type="button" id="postReview" value="POST Review">
@@ -75,8 +78,13 @@
             <div>
                 <p>Select a review to delete:</p>
                 <select name="reviewID" id="reviewID">
-                    <option value="1">MOVIE TITLE rated REVIEW VALUE</option>
-                    <option value="2">MOVIE TITLE rated REVIEW VALUE</option>          
+                    <c:forEach var="review" items="${reviews}">
+						<option value="${review.key}">
+							${movies[Integer.valueOf(review.value.movieID)].title} rated ${review.value.rating} 
+							by ${users[Integer.valueOf(review.value.userID)].firstName} 
+							${users[Integer.valueOf(review.value.userID)].lastName}
+						</option>
+					</c:forEach>
                 </select>
 
                 <input type="button" id="deleteReview" value="Delete Review">
@@ -91,83 +99,83 @@
 
 
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
+		document.addEventListener("DOMContentLoaded", () => {
 
-            document.querySelector("#deleteReview").addEventListener("click", () => {
-                let reviewID = document.querySelector("#reviewID").value;
-                console.log(reviewID);
-
-
-                fetch('API/reviews/' + reviewID, {
-                    method: 'DELETE',
-                    headers: {
-                        'Content-type': 'application/json; charset=UTF-8',
-                    },
-                })
-                        .then((response) => response.json())
-                        .then((json) => console.log(json));
-            });
-
-            document.querySelector("#postReview").addEventListener("click", () => {
-                let movieID = document.querySelector("#movieID").value;
-                let userID = document.querySelector("#userID").value;
-                let rating = document.querySelector("#rating").value;
+			document.querySelector("#deleteReview").addEventListener("click", () => {
+				let reviewID = document.querySelector("#reviewID").value;
+				console.log(reviewID);
 
 
-                fetch('API/reviews', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        ratingID: 0,
-                        movieID: movieID,
-                        userID: userID,
-                        rating: rating,
-                    }),
-                    headers: {
-                        'Content-type': 'application/json; charset=UTF-8',
-                    },
-                })
-                        .then((response) => response.json())
-                        .then((json) => console.log(json));
-            });
+				fetch('API/reviews/' + reviewID, {
+					method: 'DELETE',
+					headers: {
+						'Content-type': 'application/json; charset=UTF-8',
+					},
+				})
+						.then((response) => response.json())
+						.then((json) => console.log(json));
+			});
 
-            document.querySelector("#postHardCoded").addEventListener("click", () => {
-                fetch('API/reviews', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        ratingID: 0,
-                        movieID: 1,
-                        userID: 1,
-                        rating: 1,
-                    }),
-                    headers: {
-                        'Content-type': 'application/json; charset=UTF-8',
-                    },
-                })
-                        .then((response) => response.json())
-                        .then((json) => console.log(json));
-            });
-            document.querySelector("#postHardCodedUser").addEventListener("click", () => {
+			document.querySelector("#postReview").addEventListener("click", () => {
+				let movieID = document.querySelector("#movieID").value;
+				let userID = document.querySelector("#userID").value;
+				let rating = document.querySelector("#rating").value;
 
-                fetch('API/users/', {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        email: 'test3@test.test',
-                        firstName: 'Test3',
-                        lastName: 'TestSurname3',
-                        username: 'testUser3',
-                        hash: "44a7d44e2e8506b959b0257bd5799b87$4096$9587d36651f2984ec37bd178c99e9371032db29aa3c9a95f884d71314a2b3e19",
-                    }),
-                    headers: {
-                        'Content-type': 'application/json; charset=UTF-8',
-                    },
-                })
-                        .then((response) => response.json())
-                        .then((json) => console.log(json))
-                        .catch((err) => console.log(err.toString()));
 
-            });
+				fetch('API/reviews', {
+					method: 'POST',
+					body: JSON.stringify({
+						ratingID: 0,
+						movieID: movieID,
+						userID: userID,
+						rating: rating,
+					}),
+					headers: {
+						'Content-type': 'application/json; charset=UTF-8',
+					},
+				})
+						.then((response) => response.json())
+						.then((json) => console.log(json));
+			});
 
-        });
+			document.querySelector("#postHardCoded").addEventListener("click", () => {
+				fetch('API/reviews', {
+					method: 'POST',
+					body: JSON.stringify({
+						ratingID: 0,
+						movieID: 1,
+						userID: 1,
+						rating: 1,
+					}),
+					headers: {
+						'Content-type': 'application/json; charset=UTF-8',
+					},
+				})
+						.then((response) => response.json())
+						.then((json) => console.log(json));
+			});
+			document.querySelector("#postHardCodedUser").addEventListener("click", () => {
+
+				fetch('API/users/', {
+					method: 'POST',
+					body: JSON.stringify({
+						email: 'test3@test.test',
+						firstName: 'Test3',
+						lastName: 'TestSurname3',
+						username: 'testUser3',
+						hash: "44a7d44e2e8506b959b0257bd5799b87$4096$9587d36651f2984ec37bd178c99e9371032db29aa3c9a95f884d71314a2b3e19",
+					}),
+					headers: {
+						'Content-type': 'application/json; charset=UTF-8',
+					},
+				})
+						.then((response) => response.json())
+						.then((json) => console.log(json))
+						.catch((err) => console.log(err.toString()));
+
+			});
+
+		});
     </script>
 
 </html>

@@ -6,6 +6,7 @@
 package controllers;
 
 import business.Movie;
+import business.Review;
 import business.User;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -52,10 +53,12 @@ public class Public extends HttpServlet {
         
         LinkedHashMap<Integer, Movie> movies = null;
         LinkedHashMap<Integer, User> users = null;
+		LinkedHashMap<Integer, Review> reviews = null;
 
         try {
             movies = MovieDB.selectAllMovies();
             users = UserDB.getAllUsers();
+			reviews = MovieDB.selectAllReviews();
 
         } catch (Exception ex) {
             LOG.log(Level.SEVERE, "DB calls in Public controller failed", ex);
@@ -63,6 +66,7 @@ public class Public extends HttpServlet {
 
         request.setAttribute("movies", movies);
         request.setAttribute("users", users);
+		request.setAttribute("reviews", reviews);
 
 
        

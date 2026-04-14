@@ -19,18 +19,24 @@ public class MovieDB {
         PreparedStatement ps = null;
 
         String query = "INSERT INTO ratings (ratingID, movieID, userID, rating) VALUES (?, ?, ?, ?) ";
-        ps = connection.prepareStatement(query);
+        ps = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
         ps.setInt(1, review.getRatingID());
         ps.setInt(2, review.getMovieID());
         ps.setInt(3, review.getUserID());
         ps.setInt(4, review.getRating());
 
         int rows = ps.executeUpdate();
+		ResultSet rs = ps.getGeneratedKeys();
+		
+		int idFromDB = -1;
+		if (rs.next()) {
+			idFromDB = rs.getInt(1);
+		}
 
         ps.close();
         pool.freeConnection(connection);
 
-        return rows;
+        return idFromDB;
 
     }
     
@@ -74,6 +80,34 @@ public class MovieDB {
         return rows;
 
     }
+	
+	public static LinkedHashMap<Integer, Review> selectAllReviews() throws SQLException, NamingException {
+		ConnectionPool pool = ConnectionPool.getInstance();
+        Connection connection = pool.getConnection();
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+        LinkedHashMap<Integer, Review> reviews = new LinkedHashMap<>();
+		
+		String query = "SELECT * FROM ratings";
+		
+		ps = connection.prepareStatement(query);
+		rs = ps.executeQuery();
+        Review review = null;
+        while (rs.next()) {
+            review = new Review();
+            review.setRatingID(rs.getInt("ratingID"));
+            review.setMovieID(rs.getInt("movieID"));
+            review.setUserID(rs.getInt("userID"));
+            review.setRating(rs.getInt("rating"));
+            reviews.put(review.getRatingID(), review);
+        }
+		
+		rs.close();
+        ps.close();
+        pool.freeConnection(connection);
+
+        return reviews;
+	}
 
     public static LinkedHashMap<Integer, Review> getReviewsForID(int id) throws SQLException, NamingException {
         ConnectionPool pool = ConnectionPool.getInstance();
